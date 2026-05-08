@@ -1,29 +1,16 @@
 pipeline{
     agent{
-        label 'built-in'
-    }
-    tools{
-        maven 'Maven'
+        label 'slave'
     }
     stages{
-        stage('clone repo'){
+        stage('download war'){
             steps{
-                git branch: 'master', url: 'https://github.com/Shantanumajan6/project.git'
+                sh 'aws s3 cp s3://my-jenkins-war/LoginWebApp.war ./LoginWebApp.war --region ap-south-1'
             }
         }
-        stage('build'){
+        stage('deploy to tomcat'){
             steps{
-                sh 'mvn clean package'
-            }
-        }
-        stage('upload to s3'){
-            steps{
-                sh 'aws s3 cp target/*.war  s3://my-jenkins-war/ --region ap-south-1'
-            }
-        }
-        stage('trigger slave job'){
-            steps{
-                build job: 'job-on-slave', wait: true
+                sh 'cp ./LoginWebApp.war /mnt/servers/apache-tomcat-10.1.54/webapps/'
             }
         }
     }
